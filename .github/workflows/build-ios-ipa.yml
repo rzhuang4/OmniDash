@@ -63,6 +63,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
+          cache-dependency-path: scripts/requirements-coreml.txt
 
       - name: Cache exported RF-DETR FP16 ANE Core ML package
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.include_rfdetr_model == true }}
@@ -76,7 +77,7 @@ jobs:
         if: ${{ (github.event_name != 'workflow_dispatch' || inputs.include_rfdetr_model == true) && steps.cache-rfdetr.outputs.cache-hit != 'true' }}
         run: |
           python -m pip install --upgrade pip
-          pip install "rfdetr[coreml]==1.14.1"
+          pip install -r scripts/requirements-coreml.txt
           python scripts/export_rfdetr_coreml.py --output-dir Apps/OmniDashApp/Resources/Models
 
       - name: Verify Core ML model contract (dry-run check)

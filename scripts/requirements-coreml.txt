@@ -1,0 +1,1 @@
+rfdetr[coreml]==1.14.1
