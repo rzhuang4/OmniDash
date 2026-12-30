@@ -24,6 +24,7 @@ public final class ElevationRoadClassifier {
 
     private var samples: [Sample] = []
     private var cumulativeDistanceMeters: Double = 0.0
+    private var peakElevatedAltMeters: Double = 0.0
     private var lastClassification: RoadElevationClass = .surface
 
     public init() {}
@@ -31,6 +32,7 @@ public final class ElevationRoadClassifier {
     public func reset() {
         samples.removeAll()
         cumulativeDistanceMeters = 0.0
+        peakElevatedAltMeters = 0.0
         lastClassification = .surface
     }
 
@@ -48,26 +50,29 @@ public final class ElevationRoadClassifier {
 
         if osmIsElevatedBridge {
             lastClassification = .elevated
+            peakElevatedAltMeters = max(peakElevatedAltMeters, relativeAltitudeMeters)
             return .elevated
         }
 
-        guard let oldest = samples.first, let newest = samples.last else {
+        guard let oldest = samples.first else {
             return lastClassification
         }
 
-        let spanDist = newest.distanceMeters - oldest.distanceMeters
-        let altDelta = newest.relativeAltMeters - oldest.relativeAltMeters
+        let spanDist = cumulativeDistanceMeters - oldest.distanceMeters
 
         // Typical Taiwan viaduct/expressway ramp climbs +5m to +18m over 120m to 450m
-        if spanDist >= 100.0 {
-            if altDelta >= 5.0 {
-                lastClassification = .elevated
-                return .elevated
-            } else if altDelta <= -5.0 {
+        if lastClassification == .elevated {
+            peakElevatedAltMeters = max(peakElevatedAltMeters, relativeAltitudeMeters)
+            if (peakElevatedAltMeters - relativeAltitudeMeters) >= 5.0 {
                 lastClassification = .surface
-                return .surface
-            } else if lastClassification == .elevated && abs(altDelta) < 2.0 {
-                return .elevated
+                peakElevatedAltMeters = 0.0
+                samples = [Sample(distanceMeters: cumulativeDistanceMeters, relativeAltMeters: relativeAltitudeMeters)]
+            }
+        } else if spanDist >= 100.0 {
+            let minAlt = samples.map(\.relativeAltMeters).min() ?? relativeAltitudeMeters
+            if (relativeAltitudeMeters - minAlt) >= 5.0 {
+                lastClassification = .elevated
+                peakElevatedAltMeters = relativeAltitudeMeters
             }
         }
 

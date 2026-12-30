@@ -30,22 +30,38 @@ git push -u origin main
 
 ---
 
-## 第三步：在 iPhone 14 Pro Max 開啟開發者模式
-
-1. 前往 iPhone **設定 → 隱私權與安全性 → 開發者模式** → 開啟。
-2. 依提示重新開機並確認啟用。
-
----
-
-## 第四步：透過 SideStore 安裝（推薦，免接電腦無線續簽）
+## 第三步：透過 SideStore 安裝（推薦，免接電腦無線續簽）
 
 > 本專案已刻意設計為**僅 2 個 App ID**（`com.omnidash.app` 與 `com.omnidash.app.widgets`），並採用**完全空白的 Entitlements**，保證免費 Apple ID（每週 10 個 App ID 上限）可成功簽名並啟用動態島！
 
 1. 在 Windows / Linux 上先依 [SideStore 官方文件](https://sidestore.io/) 完成一次性的配對與安裝 SideStore 到 iPhone 14 Pro Max（只需配對這一次，搭配 WireGuard VPN 即可每 7 天在手機上直接續簽）。
+   - *替代方案*：也可使用 Windows 的 **Sideloadly** 或 **AltServer (AltStore)** 透過 USB 線直接拖入 `.ipa` 簽名安裝。
 2. 將下載的 **`OmniDash-unsigned.ipa`** 傳到 iPhone 的「檔案」App。
 3. 打開 **SideStore → My Apps → 左上角 `+`** → 選取 `OmniDash-unsigned.ipa`。
 4. 登入你的免費 Apple ID 完成自動重簽（若詢問是否保留 Extension，**請保留 `OmniDashWidgets`** 以啟用動態島即時儀表）。
-5. 替代方案：也可使用 Windows 的 **Sideloadly** 或 **AltServer (AltStore)** 透過 USB 線直接拖入 `.ipa` 簽名安裝。
+
+---
+
+## 第四步：信任憑證並開啟「開發者模式」（iOS 預設隱藏）
+
+> **找不到「開發者模式」是正常的！** Apple 從 iOS 16 一路到 iOS 26 / 27，**預設會隱藏「開發者模式」開關**，直到手機**先完成一次 USB 配對或側載安裝開發 App**（例如上面的 SideStore / AltStore / Sideloadly）後才會出現。
+
+1. **信任開發者憑證**：前往 **設定 → 一般 → VPN 與裝置管理** → 點擊「開發者 App」底下的你的 Apple ID → 按 **信任**。
+2. **滑掉重開「設定」App**：從多工畫面把「設定」完全關掉再重新打開。
+3. **開啟開發者模式**：前往 **設定 → 隱私權與安全性**，滑到最底部就會出現 **「開發者模式」** → 開啟並依提示重新開機，重開後解鎖確認啟用即可。
+
+---
+
+## 補充：要改用 TestFlight 嗎？（免費 SideStore vs 付費 TestFlight 比較）
+
+| 比較項目 | 免費側載（SideStore / AltStore / Sideloadly） | TestFlight |
+| --- | --- | --- |
+| 費用 | **免費（\$0）**，一般 Apple ID 即可 | 需付費 **Apple Developer Program（\$99 美元／年）** |
+| 是否需要開啟「開發者模式」 | 需要（首次側載後自動出現） | **不需要** |
+| 單次有效期限 | 每 7 天續簽（SideStore 可在手機自動續簽） | 每組 Build 有效 **90 天** |
+| 自動化上傳 | 下載 GitHub Actions `.ipa` 後匯入 | 可在 GitHub Actions 接 App Store Connect API 自動上傳 |
+
+**結論**：若只是自己用且沒有付費開發者帳號，**完全不需要買 TestFlight**，用免費 SideStore 即可；如果你本身已經有 \$99/年的開發者帳號，則可以改走 TestFlight 自動上傳流程，免開開發者模式也免 7 天續簽。
 
 ---
 

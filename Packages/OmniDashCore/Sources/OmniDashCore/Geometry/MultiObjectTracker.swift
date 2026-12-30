@@ -147,10 +147,11 @@ public final class MultiObjectTracker {
             let resX = det.xMeters - predX
             let resZ = det.zMeters - predZ
 
+            let velocityGain = (track.ageFrames == 1) ? 0.75 : betaVelocity
             track.x = predX + alphaPosition * resX
             track.z = max(0.2, predZ + alphaPosition * resZ)
-            track.vx = clamp(track.vx + (betaVelocity / dt) * resX, lo: -25.0, hi: 25.0)
-            track.vz = clamp(track.vz + (betaVelocity / dt) * resZ, lo: -55.0, hi: 55.0)
+            track.vx = clamp(track.vx + (velocityGain / dt) * resX, lo: -25.0, hi: 25.0)
+            track.vz = clamp(track.vz + (velocityGain / dt) * resZ, lo: -55.0, hi: 55.0)
             track.box = det.box
             track.confidence = det.confidence
             if det.trafficLightColor != .unknown {
