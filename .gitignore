@@ -1,0 +1,32 @@
+# Xcode / SwiftPM build artifacts
+build/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+*.xcuserdata/
+Packages/OmniDashCore/.build/
+.swiftpm/
+
+# Packaging outputs
+dist/
+*.ipa
+*.xcarchive
+*.dSYM.zip
+*.sha256
+
+# Core ML generated models (cached/built in CI)
+Apps/OmniDashApp/Resources/Models/*.mlpackage
+Apps/OmniDashApp/Resources/Models/*.mlmodelc
+Apps/OmniDashApp/Resources/Models/*.mlmodel
+output/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# macOS / OS
+.DS_Store
+Thumbs.db

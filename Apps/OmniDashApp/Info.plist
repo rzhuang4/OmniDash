@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh-Hant</string>
+	<key>CFBundleDisplayName</key>
+	<string>OmniDash</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
+	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>OmniDash 需要使用後置鏡頭執行 Road Vision 道路物件辨識、車道偏移偵測、行車錄影與 LiDAR 校準，並使用前置鏡頭進行駕駛疲勞監測與隔空手勢控制。所有影像皆於裝置端處理，不會上傳雲端。</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>OmniDash 需要使用麥克風以收錄行車影片音訊及辨識繁體中文駕駛語音指令。</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>OmniDash 使用語音辨識功能提供免動手繁體中文語音副駕控制。</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>OmniDash 需要精確定位以計算車速、航向、3D 道路匹配、台灣測速照相與區間測速均速提醒。</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>OmniDash 需於背景或螢幕鎖定時持續追蹤行程與區間測速狀態並更新動態島。</string>
+	<key>NSMotionUsageDescription</key>
+	<string>OmniDash 使用加速度計、陀螺儀與氣壓計計算 G 值、0-100 加速計時、哨兵震動偵測，以及輔助判別台灣高架/平面道路。</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>OmniDash 需存取相簿以便檢視或儲存合成後的行車影片。</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>OmniDash 需要儲存權限，將一鍵鎖定的行車實拍＋3D 合成影片或哨兵抓拍存入相簿。</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>OmniDash 透過藍牙 BLE 連接 ELM327 OBD-II 轉接器讀取引擎轉速、水溫、電壓與故障碼（選用功能，預設關閉）。</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>OmniDash 使用區域網路預留與未來的平板副螢幕低延遲同步 GPS 與 3D 遙測資料。</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>OmniDash 可於座艙介面控制目前播放的音樂曲目與音量。</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_omnidash._tcp</string>
+		<string>_omnidash._udp</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>audio</string>
+		<string>bluetooth-central</string>
+	</array>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string></string>
+	</dict>
+	<key>UIRequiresFullScreen</key>
+	<false/>
+	<key>UIStatusBarHidden</key>
+	<true/>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

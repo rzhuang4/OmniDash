@@ -1,0 +1,118 @@
+name: Build OmniDash Unsigned iOS IPA
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+    inputs:
+      include_rfdetr_model:
+        description: "Export and bundle RF-DETR Nano FP16 ANE Core ML model (adds ~2-4 min first run, cached afterwards)"
+        required: false
+        default: true
+        type: boolean
+      refresh_taiwan_cameras:
+        description: "Fetch live Taiwan NPA Dataset 7320 fixed cameras (falls back to offline seed on failure)"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+          echo "Available Xcode installations:"
+          ls -d /Applications/Xcode*.app || true
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Run OmniDashCore Swift unit tests
+        run: swift test --package-path Packages/OmniDashCore
+
+      - name: Update Taiwan enforcement camera database
+        if: ${{ inputs.refresh_taiwan_cameras != false }}
+        run: |
+          python3 scripts/fetch_taiwan_cameras.py \
+            --allow-offline-fallback \
+            --output Apps/OmniDashApp/Resources/taiwan_enforcement_seed.json
+
+      - name: Setup Python 3.12 for RF-DETR Core ML export
+        if: ${{ inputs.include_rfdetr_model != false }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Cache exported RF-DETR FP16 ANE Core ML package
+        if: ${{ inputs.include_rfdetr_model != false }}
+        id: cache-rfdetr
+        uses: actions/cache@v4
+        with:
+          path: Apps/OmniDashApp/Resources/Models/RFDETRNano_fp16_ane.mlpackage
+          key: rfdetr-nano-fp16-ane-v1-rfdetr1.14.1
+
+      - name: Export RF-DETR Nano FP16 ANE Core ML model
+        if: ${{ inputs.include_rfdetr_model != false && steps.cache-rfdetr.outputs.cache-hit != 'true' }}
+        run: |
+          python -m pip install --upgrade pip
+          pip install "rfdetr[coreml]==1.14.1"
+          python scripts/export_rfdetr_coreml.py --output-dir Apps/OmniDashApp/Resources/Models
+
+      - name: Verify Core ML model contract (dry-run check)
+        run: python3 scripts/export_rfdetr_coreml.py --dry-run
+
+      - name: Run repository static compliance verifier
+        run: python3 scripts/verify_swift_repo.py
+
+      - name: Generate Xcode project via XcodeGen
+        run: xcodegen generate --spec project.yml
+
+      - name: Build unsigned arm64 iOS app (Release)
+        run: |
+          xcodebuild \
+            -project OmniDash.xcodeproj \
+            -scheme OmniDashApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package unsigned .ipa for SideStore / AltStore
+        run: |
+          bash scripts/package_unsigned_ipa.sh \
+            build/DerivedData/Build/Products/Release-iphoneos/OmniDash.app \
+            dist/OmniDash-unsigned.ipa
+
+      - name: Upload OmniDash-unsigned.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OmniDash-unsigned-ipa
+          path: |
+            dist/OmniDash-unsigned.ipa
+            dist/OmniDash-unsigned.ipa.sha256
+          retention-days: 30
+
+      - name: Attach unsigned IPA to GitHub Release on version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/OmniDash-unsigned.ipa
+            dist/OmniDash-unsigned.ipa.sha256
