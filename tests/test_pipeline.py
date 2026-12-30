@@ -104,8 +104,12 @@ class OmniDashPipelineTests(unittest.TestCase):
             self.assertGreater(path.stat().st_size, 100)
 
         ci_text = (ROOT / ".github" / "workflows" / "build-ios-ipa.yml").read_text(encoding="utf-8")
-        for needle in ("macos-15", "xcodegen", "swift test", "CODE_SIGNING_ALLOWED=NO", "OmniDash-unsigned.ipa"):
+        for needle in ("macos-26", "xcodegen", "swift test", "CODE_SIGNING_ALLOWED=NO", "OmniDash-unsigned.ipa", "taiwan_enforcement_seed.json", "Assets.car"):
             self.assertIn(needle, ci_text)
+
+        proj_text = (ROOT / "project.yml").read_text(encoding="utf-8")
+        self.assertIn("buildPhase: resources", proj_text)
+        self.assertNotIn("\n    resources:", proj_text)
 
         # Free Apple ID empty entitlements check
         for ent in ("Apps/OmniDashApp/OmniDash.entitlements", "Apps/OmniDashWidgets/OmniDashWidgets.entitlements"):

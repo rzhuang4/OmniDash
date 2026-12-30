@@ -16,13 +16,22 @@ on:
         required: false
         default: true
         type: boolean
+      runner:
+        description: "GitHub-hosted macOS runner label"
+        required: false
+        default: "macos-26"
+        type: choice
+        options:
+          - "macos-26"
+          - "macos-15"
+          - "macos-26-intel"
 
 permissions:
   contents: write
 
 jobs:
   build-unsigned-ipa:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 45
 
     steps:
@@ -93,6 +102,14 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             build
+
+      - name: Verify bundled resources in OmniDash.app
+        run: |
+          APP="build/DerivedData/Build/Products/Release-iphoneos/OmniDash.app"
+          test -f "$APP/taiwan_enforcement_seed.json"
+          test -f "$APP/Assets.car"
+          test -d "$APP/PlugIns/OmniDashWidgets.appex"
+          echo "[PASS] Verified taiwan_enforcement_seed.json, Assets.car, and OmniDashWidgets.appex in $APP"
 
       - name: Package unsigned .ipa for SideStore / AltStore
         run: |

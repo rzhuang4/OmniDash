@@ -35,12 +35,29 @@ targets:
           - "**/*.entitlements"
           - "Resources/**"
           - "Assets.xcassets"
-      - path: Apps/Shared
-    resources:
       - path: Apps/OmniDashApp/Assets.xcassets
+        buildPhase: resources
       - path: Apps/OmniDashApp/Resources/taiwan_enforcement_seed.json
-      - path: Apps/OmniDashApp/Resources/Models/RFDETRNano_fp16_ane.mlpackage
-        optional: true
+        buildPhase: resources
+      - path: Apps/Shared
+    postBuildScripts:
+      - name: Compile or copy optional RF-DETR Core ML model
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          SRC="${PROJECT_DIR}/Apps/OmniDashApp/Resources/Models/RFDETRNano_fp16_ane.mlpackage"
+          DST_DIR="${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Models"
+          if [ -d "$SRC" ]; then
+            mkdir -p "$DST_DIR"
+            echo "[OmniDash] Found RF-DETR Core ML package, compiling with coremlcompiler..."
+            if ! xcrun coremlcompiler compile "$SRC" "$DST_DIR"; then
+              echo "[OmniDash] coremlcompiler failed; copying .mlpackage for on-device compile fallback"
+              rm -rf "$DST_DIR/RFDETRNano_fp16_ane.mlpackage"
+              cp -R "$SRC" "$DST_DIR/"
+            fi
+          else
+            echo "[OmniDash] Optional RF-DETR model not present at $SRC; skipping (Demo/Fallback mode)."
+          fi
     dependencies:
       - package: OmniDashCore
       - target: OmniDashWidgets

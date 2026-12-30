@@ -157,9 +157,20 @@ def main() -> int:
 
     # 5. Check project.yml key invariants
     proj_yml = (ROOT / "project.yml").read_text(encoding="utf-8")
-    for marker in ("com.omnidash.app", "com.omnidash.app.widgets", "OmniDashCore", "optional: true", "SWIFT_VERSION: \"5.9\""):
+    for marker in (
+        "com.omnidash.app",
+        "com.omnidash.app.widgets",
+        "OmniDashCore",
+        "buildPhase: resources",
+        "taiwan_enforcement_seed.json",
+        "Assets.xcassets",
+        "postBuildScripts",
+        "SWIFT_VERSION: \"5.9\"",
+    ):
         if marker not in proj_yml:
             errors.append(f"project.yml: missing required marker '{marker}'")
+    if re.search(r"(?m)^    resources:\s*$", proj_yml):
+        errors.append("project.yml: invalid target-level 'resources:' key (use 'buildPhase: resources' under sources)")
 
     if errors:
         print(f"[FAIL] Found {len(errors)} error(s):", file=sys.stderr)
