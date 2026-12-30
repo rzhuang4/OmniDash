@@ -1,0 +1,62 @@
+name: Deploy OmniDash Safari PWA to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "web/**"
+      - "Apps/OmniDashApp/Resources/taiwan_enforcement_seed.json"
+      - "scripts/fetch_taiwan_cameras.py"
+      - "tests/test_web_pwa.py"
+      - ".github/workflows/deploy-web-pwa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh Taiwan enforcement seed data for PWA
+        run: |
+          python3 scripts/fetch_taiwan_cameras.py \
+            --allow-offline-fallback \
+            --output web/data/taiwan_enforcement_seed.json
+
+      - name: Run Safari PWA automated tests
+        run: python3 -m unittest tests/test_web_pwa.py -v
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload web PWA artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>OmniDash Lite｜台灣 3D 智慧座艙 PWA</title>
+  <meta name="description" content="免安裝 iPhone 14 Pro Max Safari 智慧座艙：3D 車道、台灣固定與區間測速即時均速預警、夜間鏡像 OLED HUD、0–100 計時、G 值儀與 55 組繁中 OBD-II 故障碼百科。" />
+  <meta name="theme-color" content="#06080B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OmniDash" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Compact Status Strip -->
+    <header class="status-bar" id="status-bar">
+      <div class="brand-cluster">
+        <span class="brand-mark">OmniDash</span>
+        <span class="mode-tag" id="mode-indicator">待機</span>
+      </div>
+      <div class="status-metrics">
+        <span class="metric-chip" id="gps-chip">GPS 未啟動</span>
+        <span class="metric-chip" id="weather-chip">天氣 --°C</span>
+        <span class="metric-chip" id="wakelock-chip">恆亮 關</span>
+      </div>
+    </header>
+
+    <!-- Main Viewport -->
+    <main class="views-container">
+      <!-- 1. 3D Cockpit View -->
+      <section id="view-cockpit" class="tab-view active" aria-label="3D 智慧座艙">
+        <div class="cockpit-stage">
+          <canvas id="cockpit-canvas" aria-label="3D 車道視覺畫面"></canvas>
+
+          <!-- Floating Taiwan Enforcement Alert Banner -->
+          <div id="alert-banner" class="alert-banner hidden" role="status" aria-live="polite">
+            <div class="speed-sign" id="alert-sign">
+              <span id="alert-limit-num">50</span>
+            </div>
+            <div class="alert-body">
+              <div class="alert-head">
+                <span class="alert-kind" id="alert-kind-label">區間測速</span>
+                <span class="alert-dist" id="alert-dist-text">剩餘 580 m</span>
+              </div>
+              <div class="alert-title" id="alert-title">辛亥隧道 (往北/市區)</div>
+              <!-- Interval Speed Live Metrics -->
+              <div id="interval-panel" class="interval-panel hidden">
+                <div class="interval-stats">
+                  <div>
+                    <span class="micro-label">目前均速</span>
+                    <strong class="stat-num" id="iv-avg-speed">0.0</strong>
+                  </div>
+                  <div>
+                    <span class="micro-label">建議安全速</span>
+                    <strong class="stat-num" id="iv-safe-speed">50</strong>
+                  </div>
+                  <div>
+                    <span class="micro-label">剩餘時間</span>
+                    <strong class="stat-num" id="iv-time-budget">42s</strong>
+                  </div>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="iv-progress-fill" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Speed Cluster Overlay -->
+          <div class="cockpit-telemetry">
+            <div class="speed-readout">
+              <span class="speed-value" id="cockpit-speed">0</span>
+              <div class="speed-meta">
+                <span class="unit-label">km/h</span>
+                <span class="heading-label" id="cockpit-heading">N 012°</span>
+              </div>
+            </div>
+
+            <div class="telemetry-right">
+              <div class="mini-stat">
+                <span class="micro-label">Trip A</span>
+                <span class="mini-num" id="cockpit-trip-a">0.00 km</span>
+              </div>
+              <div class="mini-stat">
+                <span class="micro-label">峰值 G</span>
+                <span class="mini-num" id="cockpit-peak-g">0.00 G</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action Controls -->
+          <div class="cockpit-actions">
+            <button type="button" id="btn-start-live" class="action-btn primary">開始行車 / 啟用感測器</button>
+            <button type="button" id="btn-toggle-demo" class="action-btn">Demo 實境試駕</button>
+            <button type="button" id="btn-quick-hud" class="action-btn icon-label">夜間 HUD</button>
+            <button type="button" id="btn-quick-voice" class="action-btn icon-label active-toggle">語音 開</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Pure OLED Night Mirror HUD View -->
+      <section id="view-hud" class="tab-view hud-view" aria-label="夜間鏡像 HUD">
+        <div class="hud-toolbar">
+          <button type="button" id="btn-hud-mirror" class="hud-btn">上下鏡像：關</button>
+          <label class="hud-dimmer-wrap">
+            <span>亮度</span>
+            <input type="range" id="hud-dimmer" min="25" max="100" value="92" />
+          </label>
+          <button type="button" id="btn-hud-blackout" class="hud-btn">OLED 黑屏</button>
+        </div>
+
+        <div id="hud-stage" class="hud-stage">
+          <div class="hud-content" id="hud-content">
+            <div class="hud-main-row">
+              <div class="hud-speed-block">
+                <span class="hud-speed" id="hud-speed">0</span>
+                <span class="hud-unit">KM/H</span>
+              </div>
+              <div class="speed-sign hud-sign hidden" id="hud-sign">
+                <span id="hud-limit-num">50</span>
+              </div>
+            </div>
+
+            <div class="hud-alert-row" id="hud-alert-row">
+              <span id="hud-alert-primary">道路監測就緒</span>
+              <span id="hud-alert-secondary" class="hud-secondary"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Performance, G-Meter, Trips & Maintenance View -->
+      <section id="view-performance" class="tab-view scroll-view" aria-label="性能與行程">
+        <div class="panel-grid">
+          <!-- 0-100 Launch Timer -->
+          <article class="surface-card">
+            <div class="card-head">
+              <h2>加速計時器</h2>
+              <span class="state-label" id="launch-state-label">待命 (&lt; 2 km/h)</span>
+            </div>
+            <div class="timer-row">
+              <div class="timer-box">
+                <span class="micro-label">0–60 km/h</span>
+                <strong class="timer-num" id="time-0-60">--.--</strong>
+                <span class="micro-label">最佳 <span id="best-0-60">--.--</span>s</span>
+              </div>
+              <div class="timer-box">
+                <span class="micro-label">0–100 km/h</span>
+                <strong class="timer-num" id="time-0-100">--.--</strong>
+                <span class="micro-label">最佳 <span id="best-0-100">--.--</span>s</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-demo-launch" class="action-btn primary">模擬彈射加速</button>
+              <button type="button" id="btn-reset-launch" class="action-btn">重設計時</button>
+            </div>
+          </article>
+
+          <!-- Live 2D G-Force Circle -->
+          <article class="surface-card">
+            <div class="card-head">
+              <h2>即時 G 值摩擦圓</h2>
+              <button type="button" id="btn-reset-g" class="text-btn">歸零峰值</button>
+            </div>
+            <div class="gmeter-layout">
+              <canvas id="gmeter-canvas" width="220" height="220" aria-label="G 值圓盤"></canvas>
+              <div class="g-stats">
+                <div><span class="micro-label">縱向 (加減速)</span><strong class="mini-num" id="g-long">0.00 G</strong></div>
+                <div><span class="micro-label">橫向 (過彎)</span><strong class="mini-num" id="g-lat">0.00 G</strong></div>
+                <div><span class="micro-label">歷史峰值</span><strong class="mini-num accent-num" id="g-peak">0.00 G</strong></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Dual Trip Odometers -->
+          <article class="surface-card">
+            <div class="card-head">
+              <h2>雙行程里程</h2>
+            </div>
+            <div class="trip-grid">
+              <div class="trip-block">
+                <div class="trip-head">
+                  <strong>Trip A</strong>
+                  <button type="button" id="btn-reset-trip-a" class="text-btn">歸零</button>
+                </div>
+                <div class="trip-dist" id="trip-a-dist">0.00 km</div>
+                <div class="trip-meta">
+                  <span id="trip-a-time">00:00</span>
+                  <span id="trip-a-avg">均速 0</span>
+                  <span id="trip-a-max">極速 0</span>
+                </div>
+              </div>
+              <div class="trip-block">
+                <div class="trip-head">
+                  <strong>Trip B</strong>
+                  <button type="button" id="btn-reset-trip-b" class="text-btn">歸零</button>
+                </div>
+                <div class="trip-dist" id="trip-b-dist">0.00 km</div>
+                <div class="trip-meta">
+                  <span id="trip-b-time">00:00</span>
+                  <span id="trip-b-avg">均速 0</span>
+                  <span id="trip-b-max">極速 0</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Maintenance Countdown -->
+          <article class="surface-card">
+            <div class="card-head">
+              <h2>保養倒數提醒</h2>
+              <button type="button" id="btn-save-maint" class="text-btn">儲存</button>
+            </div>
+            <div class="maint-list" id="maint-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. Voice Copilot & Taiwan DTC Encyclopedia -->
+      <section id="view-copilot" class="tab-view scroll-view" aria-label="語音副駕與故障碼">
+        <div class="panel-grid single-col-wide">
+          <article class="surface-card">
+            <div class="card-head">
+              <h2>繁中語音副駕</h2>
+              <span class="state-label">離線優先</span>
+            </div>
+            <div class="chip-row" id="voice-quick-chips">
+              <button type="button" class="quick-chip" data-query="現在時速">現在時速</button>
+              <button type="button" class="quick-chip" data-query="前方測速">前方測速</button>
+              <button type="button" class="quick-chip" data-query="行程里程">行程里程</button>
+              <button type="button" class="quick-chip" data-query="目前天氣">目前天氣</button>
+              <button type="button" class="quick-chip" data-query="查詢 P0171">查詢 P0171</button>
+            </div>
+            <form id="copilot-form" class="search-form">
+              <input type="text" id="copilot-input" placeholder="輸入問題或故障碼（例如 P0420、U0100）" autocomplete="off" />
+              <button type="submit" class="action-btn primary">發問</button>
+            </form>
+            <div class="copilot-reply-box">
+              <p id="copilot-reply">離線語音副駕已就緒。點選上方指令或輸入 OBD-II 故障碼即可獲得台灣白話診斷建議。</p>
+              <button type="button" id="btn-speak-reply" class="text-btn">語音朗讀回覆</button>
+            </div>
+          </article>
+
+          <article class="surface-card">
+            <div class="card-head">
+              <h2>台灣 OBD-II 故障碼百科（<span id="dtc-count">55</span> 組）</h2>
+            </div>
+            <div class="dtc-controls">
+              <input type="search" id="dtc-search" placeholder="搜尋代碼或關鍵字（如 失火、觸媒、P0171）" autocomplete="off" />
+              <div class="filter-strip" id="dtc-filters">
+                <button type="button" class="filter-btn active" data-cat="ALL">全部</button>
+                <button type="button" class="filter-btn" data-cat="P">動力 P</button>
+                <button type="button" class="filter-btn" data-cat="C">底盤 C</button>
+                <button type="button" class="filter-btn" data-cat="U">網路 U</button>
+              </div>
+            </div>
+            <div id="dtc-list" class="dtc-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. Settings, Demo Controls & iPhone Safari Install Guide -->
+      <section id="view-settings" class="tab-view scroll-view" aria-label="設定與安裝教學">
+        <div class="panel-grid">
+          <article class="surface-card">
+            <div class="card-head">
+              <h2>Demo 試駕場景與模擬車速</h2>
+            </div>
+            <label class="field-label" for="scenario-select">選擇台灣實境路線</label>
+            <select id="scenario-select" class="field-select">
+              <option value="xinhai">辛亥隧道 區間測速 (限速 50 km/h)</option>
+              <option value="civic">市民高架 固定測速 + 忠孝基隆科技執法</option>
+              <option value="t61">台61西濱 新屋觀音段 區間測速 (限速 90 km/h)</option>
+            </select>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <label class="field-label" for="demo-speed-slider">手動覆寫模擬車速（測超速警示）</label>
+                <strong class="mini-num" id="demo-speed-label">自動劇本</strong>
+              </div>
+              <input type="range" id="demo-speed-slider" min="0" max="130" value="0" />
+              <div class="btn-row">
+                <button type="button" id="btn-demo-speed-auto" class="text-btn">恢復自動劇本</button>
+                <button type="button" id="btn-settings-start-demo" class="action-btn primary">啟動 / 重跑 Demo</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="surface-card">
+            <div class="card-head">
+              <h2>測速警示與語音設定</h2>
+            </div>
+            <div class="setting-row">
+              <span>語音播報 (zh-TW)</span>
+              <input type="checkbox" id="opt-voice" checked />
+            </div>
+            <div class="setting-row">
+              <span>提示音效</span>
+              <input type="checkbox" id="opt-chime" checked />
+            </div>
+            <div class="setting-row">
+              <label for="opt-tolerance">超速容許值</label>
+              <select id="opt-tolerance" class="compact-select">
+                <option value="0">+0 km/h</option>
+                <option value="3" selected>+3 km/h</option>
+                <option value="5">+5 km/h</option>
+                <option value="10">+10 km/h</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="opt-radius">前向偵測半徑</label>
+              <select id="opt-radius" class="compact-select">
+                <option value="400">400 公尺</option>
+                <option value="650" selected>650 公尺</option>
+                <option value="900">900 公尺</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="opt-gemini-key">選填 Gemini API Key（僅存本機瀏覽器）</label>
+              <input type="password" id="opt-gemini-key" placeholder="AIza..." autocomplete="off" />
+            </div>
+          </article>
+
+          <article class="surface-card">
+            <div class="card-head">
+              <h2>台灣內建圖資狀態</h2>
+            </div>
+            <p class="muted-note" id="db-summary">載入中...</p>
+            <p class="muted-note">離線快取 Service Worker：<strong id="sw-status">註冊中</strong></p>
+            <p class="muted-note">螢幕防休眠 Wake Lock：<strong id="wl-status">尚未啟用</strong></p>
+          </article>
+
+          <article class="surface-card">
+            <div class="card-head">
+              <h2>iPhone Safari「加入主畫面」3 步驟</h2>
+            </div>
+            <ol class="install-steps">
+              <li>使用 <strong>iPhone 內建 Safari</strong> 開啟本網址。</li>
+              <li>點擊下方工具列的 <strong>分享</strong> 圖示（方塊加向上箭頭）。</li>
+              <li>選擇 <strong>「加入主畫面」</strong>，即可全螢幕免瀏覽器框啟動並離線使用。</li>
+            </ol>
+            <p class="muted-note">上車後第一次點擊「開始行車 / 啟用感測器」可一次解鎖 GPS、IMU G 值、語音提示與螢幕恆亮。註：因 Safari WebKit 限制，雙鏡頭 AI、LiDAR、OBD-II 藍牙與動態島需使用原生 iOS App 版本。</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Automotive Navigation Bar -->
+    <nav class="bottom-nav" aria-label="主導覽列">
+      <button type="button" class="nav-btn active" data-target="view-cockpit" id="nav-cockpit">
+        <span>座艙</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="view-hud" id="nav-hud">
+        <span>HUD</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="view-performance" id="nav-performance">
+        <span>性能</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="view-copilot" id="nav-copilot">
+        <span>副駕</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="view-settings" id="nav-settings">
+        <span>設定</span>
+      </button>
+    </nav>
+
+    <!-- OLED Pure Black Burn-in Protection Overlay -->
+    <div id="oled-blackout" class="oled-blackout hidden" role="button" tabindex="0" aria-label="點擊解除黑屏模式">
+      <span class="oled-hint">OLED 省電模式 · 點擊螢幕喚醒</span>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

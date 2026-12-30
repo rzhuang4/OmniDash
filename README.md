@@ -23,7 +23,15 @@
 - `scripts/`：RF-DETR Core ML 匯出、台灣測速資料清洗、無簽名 `.ipa` 打包與靜態驗證腳本
 - `.github/workflows/build-ios-ipa.yml`：Windows / Linux 免 Mac 雲端編譯流水線
 
-## 免 Mac 安裝到 iPhone 14 Pro Max
+## 方案 A｜免安裝 Safari 網頁版（PWA Lite）
+
+想立刻在 **iPhone 14 Pro Max 內建 Safari** 零安裝、免電腦、免側載上車體驗？直接開啟：
+
+- **線上網址**：https://rzhuang4.github.io/OmniDash/
+- **加入主畫面**：用 Safari 開啟後點 **分享 → 加入主畫面**，即可全螢幕離線使用（含 Service Worker 隧道快取）。
+- **已支援功能**：3D 車道座艙、台灣固定／科技執法與**區間測速即時均速／建議安全車速**、3 條台灣實境 Demo 路線與模擬車速滑桿、純黑 OLED 夜間鏡像 HUD、0–60 / 0–100 km/h 彈射計時、2D G 值摩擦圓、Trip A/B 雙里程與保養倒數、繁中語音副駕與 **55 組台灣 OBD-II 故障碼百科**。
+
+## 免 Mac 安裝原生 iOS 版到 iPhone 14 Pro Max
 
 請見完整中文教學：[docs/SIDELOAD_GUIDE.md](docs/SIDELOAD_GUIDE.md)。
 

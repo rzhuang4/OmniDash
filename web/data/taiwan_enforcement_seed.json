@@ -1,0 +1,413 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-30T02:28:57Z",
+  "source": "curated-offline-seed",
+  "fixedCameras": [
+    {
+      "id": "TW-FX-001",
+      "kind": "fixedSpeed",
+      "city": "台北市",
+      "district": "信義區",
+      "address": "市民大道高架東向 建國北路至復興南路",
+      "latitude": 25.0454,
+      "longitude": 121.5442,
+      "speedLimitKmh": 60,
+      "bearingDeg": 90.0,
+      "isBidirectional": false,
+      "isElevated": true,
+      "enforcementItems": [
+        "超速"
+      ]
+    },
+    {
+      "id": "TW-FX-002",
+      "kind": "fixedSpeed",
+      "city": "台北市",
+      "district": "大安區",
+      "address": "建國高架橋南向 信義路口",
+      "latitude": 25.0338,
+      "longitude": 121.5376,
+      "speedLimitKmh": 70,
+      "bearingDeg": 180.0,
+      "isBidirectional": false,
+      "isElevated": true,
+      "enforcementItems": [
+        "超速"
+      ]
+    },
+    {
+      "id": "TW-FX-003",
+      "kind": "fixedSpeed",
+      "city": "台北市",
+      "district": "中正區",
+      "address": "水源快速道路北向 師大路匝道",
+      "latitude": 25.0195,
+      "longitude": 121.524,
+      "speedLimitKmh": 60,
+      "bearingDeg": 320.0,
+      "isBidirectional": false,
+      "isElevated": true,
+      "enforcementItems": [
+        "超速"
+      ]
+    },
+    {
+      "id": "TW-FX-004",
+      "kind": "fixedSpeed",
+      "city": "新北市",
+      "district": "板橋區",
+      "address": "台64線快速道路東向 17.5K",
+      "latitude": 25.0238,
+      "longitude": 121.4648,
+      "speedLimitKmh": 80,
+      "bearingDeg": 70.0,
+      "isBidirectional": false,
+      "isElevated": true,
+      "enforcementItems": [
+        "超速"
+      ]
+    },
+    {
+      "id": "TW-FX-005",
+      "kind": "fixedSpeed",
+      "city": "桃園市",
+      "district": "蘆竹區",
+      "address": "國道1號南向 48.2K 南崁段",
+      "latitude": 25.0485,
+      "longitude": 121.281,
+      "speedLimitKmh": 100,
+      "bearingDeg": 225.0,
+      "isBidirectional": false,
+      "isElevated": false,
+      "enforcementItems": [
+        "超速"
+      ]
+    },
+    {
+      "id": "TW-FX-006",
+      "kind": "fixedSpeed",
+      "city": "新竹市",
+      "district": "東區",
+      "address": "國道1號北向 94.5K 新竹交流道",
+      "latitude": 24.7985,
+      "longitude": 121.0062,
+      "speedLimitKmh": 100,
+      "bearingDeg": 20.0,
+      "isBidirectional": false,
+      "isElevated": false,
+      "enforcementItems": [
+        "超速"
+      ]
+    },
+    {
+      "id": "TW-FX-007",
+      "kind": "fixedSpeed",
+      "city": "台中市",
+      "district": "西屯區",
+      "address": "台74線快速道路東向 10.2K 西屯段",
+      "latitude": 24.178,
+      "longitude": 120.6352,
+      "speedLimitKmh": 80,
+      "bearingDeg": 95.0,
+      "isBidirectional": false,
+      "isElevated": true,
+      "enforcementItems": [
+        "超速"
+      ]
+    },
+    {
+      "id": "TW-FX-008",
+      "kind": "fixedSpeed",
+      "city": "台中市",
+      "district": "南屯區",
+      "address": "台灣大道四段 工業區路口",
+      "latitude": 24.1795,
+      "longitude": 120.6174,
+      "speedLimitKmh": 60,
+      "bearingDeg": null,
+      "isBidirectional": true,
+      "isElevated": false,
+      "enforcementItems": [
+        "超速",
+        "闖紅燈"
+      ]
+    },
+    {
+      "id": "TW-FX-009",
+      "kind": "fixedSpeed",
+      "city": "台南市",
+      "district": "永康區",
+      "address": "國道1號南向 319.8K 永康段",
+      "latitude": 23.0282,
+      "longitude": 120.2448,
+      "speedLimitKmh": 110,
+      "bearingDeg": 190.0,
+      "isBidirectional": false,
+      "isElevated": false,
+      "enforcementItems": [
+        "超速"
+      ]
+    },
+    {
+      "id": "TW-FX-010",
+      "kind": "fixedSpeed",
+      "city": "高雄市",
+      "district": "左營區",
+      "address": "國道10號西向 2.4K 自由路端",
+      "latitude": 22.6816,
+      "longitude": 120.3125,
+      "speedLimitKmh": 80,
+      "bearingDeg": 270.0,
+      "isBidirectional": false,
+      "isElevated": true,
+      "enforcementItems": [
+        "超速"
+      ]
+    },
+    {
+      "id": "TW-FX-011",
+      "kind": "fixedSpeed",
+      "city": "高雄市",
+      "district": "前鎮區",
+      "address": "中山四路 凱旋四路口",
+      "latitude": 22.5935,
+      "longitude": 120.321,
+      "speedLimitKmh": 60,
+      "bearingDeg": null,
+      "isBidirectional": true,
+      "isElevated": false,
+      "enforcementItems": [
+        "超速",
+        "闖紅燈"
+      ]
+    },
+    {
+      "id": "TW-FX-012",
+      "kind": "fixedSpeed",
+      "city": "台北市",
+      "district": "文山區",
+      "address": "辛亥路三段 懷恩隧道口",
+      "latitude": 25.0098,
+      "longitude": 121.5558,
+      "speedLimitKmh": 50,
+      "bearingDeg": 15.0,
+      "isBidirectional": false,
+      "isElevated": false,
+      "enforcementItems": [
+        "超速"
+      ]
+    }
+  ],
+  "intervalZones": [
+    {
+      "id": "TW-IV-XINHAI-N",
+      "name": "辛亥隧道 (往北/市區)",
+      "city": "台北市",
+      "startLat": 25.004,
+      "startLon": 121.5542,
+      "endLat": 25.0092,
+      "endLon": 121.5554,
+      "lengthMeters": 580.0,
+      "speedLimitKmh": 50,
+      "bearingDeg": 12.0,
+      "isElevated": false
+    },
+    {
+      "id": "TW-IV-ZIQIANG-N",
+      "name": "自強隧道 (往北/故宮)",
+      "city": "台北市",
+      "startLat": 25.084,
+      "startLon": 121.5501,
+      "endLat": 25.0915,
+      "endLon": 121.549,
+      "lengthMeters": 860.0,
+      "speedLimitKmh": 50,
+      "bearingDeg": 352.0,
+      "isElevated": false
+    },
+    {
+      "id": "TW-IV-WANLI-E",
+      "name": "萬里隧道 (往萬里)",
+      "city": "新北市",
+      "startLat": 25.1668,
+      "startLon": 121.6933,
+      "endLat": 25.1748,
+      "endLon": 121.6902,
+      "lengthMeters": 950.0,
+      "speedLimitKmh": 50,
+      "bearingDeg": 340.0,
+      "isElevated": false
+    },
+    {
+      "id": "TW-IV-BEIYI-SE",
+      "name": "北宜公路 19K-23.1K (往宜蘭)",
+      "city": "新北市",
+      "startLat": 24.941,
+      "startLon": 121.6012,
+      "endLat": 24.9225,
+      "endLon": 121.624,
+      "lengthMeters": 4100.0,
+      "speedLimitKmh": 40,
+      "bearingDeg": 135.0,
+      "isElevated": false
+    },
+    {
+      "id": "TW-IV-T61-S-XINWU",
+      "name": "台61西濱 桃園新屋觀音段 (南下)",
+      "city": "桃園市",
+      "startLat": 25.0422,
+      "startLon": 121.0528,
+      "endLat": 25.002,
+      "endLon": 121.031,
+      "lengthMeters": 4700.0,
+      "speedLimitKmh": 90,
+      "bearingDeg": 205.0,
+      "isElevated": true
+    },
+    {
+      "id": "TW-IV-T61-S-TONGXIAO",
+      "name": "台61西濱 苗栗通霄苑裡段 (南下)",
+      "city": "苗栗縣",
+      "startLat": 24.5135,
+      "startLon": 120.6805,
+      "endLat": 24.472,
+      "endLon": 120.653,
+      "lengthMeters": 5200.0,
+      "speedLimitKmh": 90,
+      "bearingDeg": 210.0,
+      "isElevated": true
+    },
+    {
+      "id": "TW-IV-SUHUA-GUANYIN",
+      "name": "蘇花改 觀音谷風隧道 (南下)",
+      "city": "宜蘭縣",
+      "startLat": 24.4165,
+      "startLon": 121.812,
+      "endLat": 24.316,
+      "endLon": 121.766,
+      "lengthMeters": 12600.0,
+      "speedLimitKmh": 70,
+      "bearingDeg": 203.0,
+      "isElevated": false
+    },
+    {
+      "id": "TW-IV-NANHUI-CAOPU",
+      "name": "南迴改 草埔森永隧道 (東行)",
+      "city": "屏東縣",
+      "startLat": 22.2565,
+      "startLon": 120.808,
+      "endLat": 22.2885,
+      "endLon": 120.844,
+      "lengthMeters": 4600.0,
+      "speedLimitKmh": 70,
+      "bearingDeg": 48.0,
+      "isElevated": false
+    }
+  ],
+  "techEnforcement": [
+    {
+      "id": "TW-TE-001",
+      "kind": "techEnforcement",
+      "city": "台北市",
+      "district": "信義區",
+      "address": "忠孝東路與基隆路口",
+      "latitude": 25.041,
+      "longitude": 121.5653,
+      "speedLimitKmh": 50,
+      "bearingDeg": null,
+      "isBidirectional": true,
+      "isElevated": false,
+      "enforcementItems": [
+        "未禮讓行人",
+        "闖紅燈",
+        "違規轉彎"
+      ]
+    },
+    {
+      "id": "TW-TE-002",
+      "kind": "techEnforcement",
+      "city": "台北市",
+      "district": "中正區",
+      "address": "市民大道與承德路口",
+      "latitude": 25.0493,
+      "longitude": 121.5162,
+      "speedLimitKmh": 50,
+      "bearingDeg": null,
+      "isBidirectional": true,
+      "isElevated": false,
+      "enforcementItems": [
+        "不依標線行駛",
+        "闖紅燈"
+      ]
+    },
+    {
+      "id": "TW-TE-003",
+      "kind": "techEnforcement",
+      "city": "新北市",
+      "district": "三重區",
+      "address": "重新路與三和路口",
+      "latitude": 25.063,
+      "longitude": 121.4998,
+      "speedLimitKmh": 50,
+      "bearingDeg": null,
+      "isBidirectional": true,
+      "isElevated": false,
+      "enforcementItems": [
+        "闖紅燈",
+        "未禮讓行人"
+      ]
+    },
+    {
+      "id": "TW-TE-004",
+      "kind": "techEnforcement",
+      "city": "台中市",
+      "district": "北區",
+      "address": "三民路與五權路口 (一中商圈)",
+      "latitude": 24.151,
+      "longitude": 120.6836,
+      "speedLimitKmh": 50,
+      "bearingDeg": null,
+      "isBidirectional": true,
+      "isElevated": false,
+      "enforcementItems": [
+        "闖紅燈",
+        "跨越雙白線",
+        "未禮讓行人"
+      ]
+    },
+    {
+      "id": "TW-TE-005",
+      "kind": "techEnforcement",
+      "city": "台南市",
+      "district": "中西區",
+      "address": "中華西路與民生路口",
+      "latitude": 22.9978,
+      "longitude": 120.1865,
+      "speedLimitKmh": 50,
+      "bearingDeg": null,
+      "isBidirectional": true,
+      "isElevated": false,
+      "enforcementItems": [
+        "未依規定轉彎",
+        "闖紅燈"
+      ]
+    },
+    {
+      "id": "TW-TE-006",
+      "kind": "techEnforcement",
+      "city": "高雄市",
+      "district": "三民區",
+      "address": "博愛一路與同盟路口",
+      "latitude": 22.6462,
+      "longitude": 120.3032,
+      "speedLimitKmh": 50,
+      "bearingDeg": null,
+      "isBidirectional": true,
+      "isElevated": false,
+      "enforcementItems": [
+        "未禮讓行人",
+        "紅燈越線"
+      ]
+    }
+  ]
+}

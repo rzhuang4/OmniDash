@@ -1,0 +1,26 @@
+{
+  "name": "OmniDash 台灣智慧座艙 Lite",
+  "short_name": "OmniDash",
+  "description": "免安裝 iPhone 14 Pro Max Safari 智慧座艙 PWA：3D 車道、台灣固定／區間測速與科技執法警示、夜間鏡像 HUD、0–100 計時、G 值儀與繁中故障碼百科。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#06080B",
+  "theme_color": "#06080B",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
