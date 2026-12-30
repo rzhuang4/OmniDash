@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import SwiftUI
 import UIKit
 import AVFoundation
@@ -25,7 +26,7 @@ final class AppCoordinator: ObservableObject {
     @Published var isParkedLockActive: Bool = false
     @Published var manualRFDETRFpsCap: Int = 15
 
-    let thermalManager = ThermalPowerManager()
+    var thermalManager = ThermalPowerManager()
     let captureManager = MultiCamCaptureManager()
     let lidarManager = LiDARCalibrationManager()
     let rfdetrDetector = RFDETRCoreMLDetector()
@@ -35,19 +36,20 @@ final class AppCoordinator: ObservableObject {
     let osmService = OSMRoadGeometryService()
     let dashcamRecorder = DashcamRingBufferRecorder()
     let videoCompositor = DriveVideoCompositor()
-    let sentryManager = SentryModeManager()
-    let locationManager = LocationMotionManager()
-    let weatherService = WeatherService()
-    let obdManager = BLEOBDManager()
-    let dualSync = DualDeviceSyncManager()
-    let navManager = NavigationManager()
-    let mediaManager = MediaControlManager()
-    let voiceCopilot = VoiceCopilotManager()
+    var sentryManager = SentryModeManager()
+    var locationManager = LocationMotionManager()
+    var weatherService = WeatherService()
+    var obdManager = BLEOBDManager()
+    var dualSync = DualDeviceSyncManager()
+    var navManager = NavigationManager()
+    var mediaManager = MediaControlManager()
+    var voiceCopilot = VoiceCopilotManager()
     let liveActivity = LiveActivityController()
 
     private let tracker = MultiObjectTracker()
     private let elevationClassifier = ElevationRoadClassifier()
     private let enforcementEngine = TaiwanSpeedEnforcementEngine()
+    private var cancellables = Set<AnyCancellable>()
     private var demoTimer: Timer?
     private var demoTick: Double = 0
     private var lastVoiceHint: String = ""
@@ -59,8 +61,31 @@ final class AppCoordinator: ObservableObject {
         } else {
             self.calibration = CameraCalibration()
         }
+        forwardChildObjectWillChange()
         loadSeedEnforcementDatabase()
         wireCallbacks()
+    }
+
+    private func forwardChildObjectWillChange() {
+        let publishers: [ObservableObjectPublisher] = [
+            thermalManager.objectWillChange,
+            sentryManager.objectWillChange,
+            locationManager.objectWillChange,
+            weatherService.objectWillChange,
+            obdManager.objectWillChange,
+            dualSync.objectWillChange,
+            navManager.objectWillChange,
+            mediaManager.objectWillChange,
+            voiceCopilot.objectWillChange
+        ]
+        for publisher in publishers {
+            publisher
+                .receive(on: RunLoop.main)
+                .sink { [weak self] _ in
+                    self?.objectWillChange.send()
+                }
+                .store(in: &cancellables)
+        }
     }
 
     func bootstrap() {

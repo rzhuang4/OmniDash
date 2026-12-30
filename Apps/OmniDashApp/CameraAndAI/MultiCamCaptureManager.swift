@@ -204,8 +204,8 @@ final class MultiCamCaptureManager: NSObject {
         rearOutput.setSampleBufferDelegate(self, queue: rearOutputQueue)
         if session.canAddOutput(rearOutput) {
             session.addOutput(rearOutput)
-            if let conn = rearOutput.connection(with: .video), conn.isVideoOrientationSupported {
-                conn.videoOrientation = .landscapeRight
+            if let conn = rearOutput.connection(with: .video), conn.isVideoRotationAngleSupported(0) {
+                conn.videoRotationAngle = 0
             }
         }
 

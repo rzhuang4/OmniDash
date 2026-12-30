@@ -42,21 +42,21 @@ jobs:
         run: swift test --package-path Packages/OmniDashCore
 
       - name: Update Taiwan enforcement camera database
-        if: ${{ inputs.refresh_taiwan_cameras != false }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.refresh_taiwan_cameras == true }}
         run: |
           python3 scripts/fetch_taiwan_cameras.py \
             --allow-offline-fallback \
             --output Apps/OmniDashApp/Resources/taiwan_enforcement_seed.json
 
       - name: Setup Python 3.12 for RF-DETR Core ML export
-        if: ${{ inputs.include_rfdetr_model != false }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.include_rfdetr_model == true }}
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: "pip"
 
       - name: Cache exported RF-DETR FP16 ANE Core ML package
-        if: ${{ inputs.include_rfdetr_model != false }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.include_rfdetr_model == true }}
         id: cache-rfdetr
         uses: actions/cache@v4
         with:
@@ -64,7 +64,7 @@ jobs:
           key: rfdetr-nano-fp16-ane-v1-rfdetr1.14.1
 
       - name: Export RF-DETR Nano FP16 ANE Core ML model
-        if: ${{ inputs.include_rfdetr_model != false && steps.cache-rfdetr.outputs.cache-hit != 'true' }}
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.include_rfdetr_model == true) && steps.cache-rfdetr.outputs.cache-hit != 'true' }}
         run: |
           python -m pip install --upgrade pip
           pip install "rfdetr[coreml]==1.14.1"
